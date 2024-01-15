@@ -10,7 +10,7 @@ abstract class QrCodeScannerDialogPlatform extends PlatformInterface {
 
   static final Object _token = Object();
 
-  static QrCodeScannerDialogPlatform _instance = MethodChannelQrBarCodeScannerDialog();
+  static QrCodeScannerDialogPlatform _instance = MethodChannelQrCodeScannerDialog();
 
   /// The default instance of [QrCodeScannerDialogPlatform] to use.
   ///
@@ -38,6 +38,7 @@ abstract class QrCodeScannerDialogPlatform extends PlatformInterface {
     bool? switchCamera,
     void Function()? switchCameraAction,
     Widget? actions,
+    Function(CameraFacing)? onCameraChanged,
   }) {
     throw UnimplementedError('scanBarOrQrCodeWeb() has not been implemented.');
   }

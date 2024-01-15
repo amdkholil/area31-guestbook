@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:double_back_to_close_app/double_back_to_close_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,9 +5,8 @@ import 'package:flutter_carousel_widget/flutter_carousel_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:guestbook/app/app.dart';
 import 'package:guestbook/utils/utils.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 import 'package:lottie/lottie.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -20,6 +17,7 @@ class HomePage extends ConsumerStatefulWidget {
 
 class _HomePageState extends ConsumerState<HomePage> {
   final _qrBarCodeScannerDialogPlugin = QrCodeScannerDialog();
+  final RoundedLoadingButtonController btnOutCtrl = RoundedLoadingButtonController();
 
   @override
   void initState() {
@@ -138,11 +136,15 @@ class _HomePageState extends ConsumerState<HomePage> {
                                 onPressed: () {
                                   _qrBarCodeScannerDialogPlugin.getScannedQrBarCode(
                                     context: context,
-                                    cameraFacing: CameraFacing.front,
+                                    cameraFacing: ref.watch(cameraFacing),
                                     switchCamera: true,
                                     size: size.width > 700 ? 500 : 400,
                                     onCode: (code) {
+                                      ref.invalidate(homeGetScan);
                                       onCaptured(context, code ?? "");
+                                    },
+                                    onCameraChanged: (val) {
+                                      ref.read(cameraFacing.notifier).state = val;
                                     },
                                   );
                                 },
@@ -170,194 +172,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
               ],
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class TextVaue extends StatelessWidget {
-  const TextVaue({
-    super.key,
-    required this.label,
-    required this.value,
-  });
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Column(
-        children: [
-          Text(
-            label,
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
-          ),
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontSize: 14),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class PopupScan extends ConsumerWidget {
-  const PopupScan({super.key, required this.scan});
-  final Scan scan;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (scan.error == true || (scan.data?.leveloneValidation != true || scan.data?.validasidata != true)) {
-      String msg = 'Your QR-Code can no longer be used!';
-      if (scan.data?.status == 'expired') {
-        msg = "QR-Code expired";
-      } else if (scan.data?.status == 'out') {
-        msg = "QR Code has been successfully checked out";
-      } else if (scan.status == 'Your status is out') {
-        msg = "QR-Code can no longer be used!";
-      } else if (scan.status == 'not found') {
-        msg = "QR-Code is not registered!";
-      } else if (scan.data?.leveloneValidation != true) {
-        msg = "QR-Code Required validation level one!";
-      } else if (scan.data?.validasidata != true) {
-        msg = "QR-Code Required validation!";
-      }
-
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 20),
-            Text(
-              msg,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, color: Colors.white),
-            ),
-            const SizedBox(height: 30),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.grey,
-                foregroundColor: Colors.black,
-              ),
-              onPressed: () => Navigator.pop(context),
-              child: const Text("Back"),
-            ),
-          ],
-        ),
-      );
-    }
-    return Container(
-      width: 400,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextVaue(label: "Visitor No.", value: scan.nomorvisit.toString()),
-            TextVaue(label: "Visitor Type", value: toBeginningOfSentenceCase(scan.data?.typevisitor) ?? "-"),
-            TextVaue(label: "Name", value: toBeginningOfSentenceCase(scan.data?.name) ?? "-"),
-            TextVaue(label: "Company", value: scan.data?.company ?? "-"),
-            if (scan.data?.status != 'out')
-              Column(
-                children: [
-                  TextVaue(label: "Email", value: scan.data?.email ?? "-"),
-                  TextVaue(label: "Mobile phone", value: scan.data?.mobilephone ?? "-"),
-                  TextVaue(label: "ID Card", value: "${scan.data?.idcardType ?? "-"} ${scan.data?.idcardNo ?? "-"}"),
-                ],
-              ),
-            TextVaue(label: "Visit for", value: scan.data?.visitfordescription ?? "-"),
-            if (scan.data?.status == 'out')
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text(
-                  "QR Code has been used to check out, thank you for visiting..",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.amber[200],
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.grey,
-                    foregroundColor: Colors.black,
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text("Back"),
-                ),
-                if (scan.data?.status == 'waiting')
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.amber,
-                      foregroundColor: Colors.black,
-                    ),
-                    onPressed: () {
-                      ref.read(homeScaned.notifier).state = scan;
-                      ImagePicker()
-                          .pickImage(
-                        source: ImageSource.camera,
-                        preferredCameraDevice: CameraDevice.front,
-                        imageQuality: 80,
-                        maxHeight: 1080,
-                        maxWidth: 1080,
-                      )
-                          .then((xFile) {
-                        Navigator.pop(context);
-                        if (xFile != null) {
-                          File file = File(xFile.path);
-                          ref.read(photo.notifier).state = file;
-                          Navigator.pushNamed(context, '/checkin');
-                        }
-                      });
-                    },
-                    child: const Text("Check In"),
-                  ),
-                if (scan.data?.status == 'in')
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.amber,
-                      foregroundColor: Colors.black,
-                      elevation: 0,
-                      shadowColor: Colors.transparent,
-                    ),
-                    onPressed: () {
-                      ref.read(homeScaned.notifier).state = scan;
-                      ImagePicker()
-                          .pickImage(
-                        source: ImageSource.camera,
-                        preferredCameraDevice: CameraDevice.front,
-                        imageQuality: 60,
-                        maxHeight: 1080,
-                        maxWidth: 1080,
-                      )
-                          .then((xFile) {
-                        Navigator.pop(context);
-                        if (xFile != null) {
-                          File file = File(xFile.path);
-                          ref.read(photo.notifier).state = file;
-                          Navigator.pushNamed(context, '/checkout');
-                        }
-                      });
-                    },
-                    child: const Text("Check Out"),
-                  ),
-              ],
-            )
           ],
         ),
       ),

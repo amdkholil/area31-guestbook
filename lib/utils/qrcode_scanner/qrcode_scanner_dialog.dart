@@ -19,6 +19,7 @@ class QrCodeScannerDialog {
     bool switchCamera = false,
     void Function()? switchCameraAction,
     Widget? actions,
+    Function(CameraFacing)? onCameraChanged,
   }) {
     QrCodeScannerDialogPlatform.instance.scanBarOrQrCode(
       context: context,
@@ -29,6 +30,7 @@ class QrCodeScannerDialog {
       switchCamera: switchCamera,
       switchCameraAction: switchCameraAction,
       actions: actions,
+      onCameraChanged: onCameraChanged,
     );
   }
 }

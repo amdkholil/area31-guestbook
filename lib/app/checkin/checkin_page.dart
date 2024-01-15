@@ -53,10 +53,6 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                     TextVaue(label: "Visitor Type", value: toBeginningOfSentenceCase(scan?.data?.typevisitor) ?? "-"),
                     TextVaue(label: "Name", value: toBeginningOfSentenceCase(scan?.data?.name) ?? "-"),
                     TextVaue(label: "Company", value: scan?.data?.company ?? "-"),
-                    TextVaue(label: "Email", value: scan?.data?.email ?? "-"),
-                    TextVaue(label: "Mobile phone", value: scan?.data?.mobilephone ?? "-"),
-                    TextVaue(
-                        label: "ID Card", value: "${scan?.data?.idcardType ?? "-"} ${scan?.data?.idcardNo ?? "-"}"),
                     TextVaue(label: "Visit for", value: scan?.data?.visitfordescription ?? "-"),
                   ],
                 ),

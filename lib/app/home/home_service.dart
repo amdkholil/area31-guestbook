@@ -71,16 +71,13 @@ class HomeService {
     }
   }
 
-  Future<Map<String, dynamic>> checkout(String nomorvisit, File photo) async {
+  Future<Map<String, dynamic>> checkout(String nomorvisit) async {
     try {
       Uri uri = Uri.parse("$api/visitor/api/$nomorvisit/status");
 
-      Uint8List photoBytes = await photo.readAsBytes();
-      String photoData = base64Encode(photoBytes);
       Map<String, String> payload = {
         'status': 'out',
-        'photo_data': photoData,
-        'checkin_out': DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now()),
+        'checkout_at': DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now()),
       };
       log.d(payload);
 

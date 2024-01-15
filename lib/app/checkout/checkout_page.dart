@@ -82,7 +82,7 @@ class _CheckOutPageState extends ConsumerState<CheckOutPage> {
                 child: RoundedLoadingButton(
                   controller: btnCtrl,
                   onPressed: () async {
-                    var checkin = await HomeService().checkout(scan!.nomorvisit.toString(), ref.read(photo)!);
+                    var checkin = await HomeService().checkout(scan!.nomorvisit.toString());
                     if (checkin['status'] == 'success out') {
                       btnCtrl.success();
                       if (mounted) {

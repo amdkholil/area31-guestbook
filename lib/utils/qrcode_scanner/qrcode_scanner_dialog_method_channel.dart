@@ -8,7 +8,7 @@ import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'qrcode_scanner_dialog_platform_interface.dart';
 
 /// An implementation of [QrBarCodeScannerDialogPlatform] that uses method channels.
-class MethodChannelQrBarCodeScannerDialog extends QrCodeScannerDialogPlatform {
+class MethodChannelQrCodeScannerDialog extends QrCodeScannerDialogPlatform {
   /// The method channel used to interact with the native platform.
   @visibleForTesting
   final methodChannel = const MethodChannel('qr_bar_code_scanner_dialog');
@@ -29,6 +29,7 @@ class MethodChannelQrBarCodeScannerDialog extends QrCodeScannerDialogPlatform {
     double? size,
     void Function()? switchCameraAction,
     Widget? actions,
+    Function(CameraFacing)? onCameraChanged,
   }) {
     /// context is required to show alert in non-web platforms
     assert(context != null);
@@ -57,6 +58,7 @@ class MethodChannelQrBarCodeScannerDialog extends QrCodeScannerDialogPlatform {
                   cameraFacing: cameraFacing ?? CameraFacing.back,
                   actions: actions,
                   switchCamera: switchCamera ?? true,
+                  onCameraChanged: onCameraChanged,
                 ),
               ),
             ));
@@ -68,6 +70,7 @@ class ScannerWidget extends StatefulWidget {
   final CameraFacing cameraFacing;
   final Widget? actions;
   final bool switchCamera;
+  final Function(CameraFacing)? onCameraChanged;
 
   const ScannerWidget({
     super.key,
@@ -75,6 +78,7 @@ class ScannerWidget extends StatefulWidget {
     required this.cameraFacing,
     required this.switchCamera,
     this.actions,
+    this.onCameraChanged,
   });
 
   @override
@@ -82,9 +86,8 @@ class ScannerWidget extends StatefulWidget {
 }
 
 class _ScannerWidgetState extends State<ScannerWidget> {
-  QRViewController? controller;
   GlobalKey qrKey = GlobalKey(debugLabel: 'scanner');
-
+  QRViewController? controller;
   bool isScanned = false;
 
   @override
@@ -126,6 +129,9 @@ class _ScannerWidgetState extends State<ScannerWidget> {
                     child: IconButton(
                       onPressed: () {
                         setState(() {
+                          CameraFacing cameraFacing =
+                              widget.cameraFacing == CameraFacing.back ? CameraFacing.front : CameraFacing.back;
+                          if (widget.onCameraChanged != null) widget.onCameraChanged!(cameraFacing);
                           controller?.flipCamera();
                         });
                       },
