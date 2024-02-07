@@ -7,8 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:rounded_loading_button/rounded_loading_button.dart';
 
-class TextVaue extends StatelessWidget {
-  const TextVaue({
+class TextValue extends StatelessWidget {
+  const TextValue({
     super.key,
     required this.label,
     required this.value,
@@ -57,8 +57,10 @@ class _PopupScanState extends ConsumerState<PopupScan> {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text("Success!"),
-            content: const Text("Check out successfully!\nThank you for using our service."),
+            backgroundColor: Colors.grey[800]!.withOpacity(0.8),
+            title: const Text("Success!", style: TextStyle(color: Colors.white)),
+            content: const Text("Check out successfully!\nThank you for using our service.",
+                style: TextStyle(color: Colors.white)),
             actions: [
               ElevatedButton(
                 onPressed: () {
@@ -110,12 +112,18 @@ class _PopupScanState extends ConsumerState<PopupScan> {
         msg = "QR Code has been successfully checked out";
       } else if (widget.scan.status == 'Your status is out') {
         msg = "QR-Code can no longer be used!";
+      } else if (widget.scan.status == "Not Validation") {
+        msg = "QR-Code Required validation!";
+      } else if (widget.scan.data?.leveloneValidation == false) {
+        msg = "QR-Code Required validation level one!";
+      } else if (widget.scan.data?.validasidata == false) {
+        msg = "QR-Code Required validation!";
       } else if (widget.scan.status == 'not found') {
         msg = "QR-Code is not registered!";
-      } else if (widget.scan.data?.leveloneValidation != true) {
-        msg = "QR-Code Required validation level one!";
-      } else if (widget.scan.data?.validasidata != true) {
-        msg = "QR-Code Required validation!";
+      } else if (widget.scan.code == 'token_not_valid') {
+        msg = "QR-Code is invalid or expired!";
+      } else if (widget.scan.status == 'ERROR') {
+        msg = "QR-Code is not registered!";
       }
 
       return Padding(
@@ -149,11 +157,11 @@ class _PopupScanState extends ConsumerState<PopupScan> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextVaue(label: "Visitor No.", value: widget.scan.nomorvisit.toString()),
-            TextVaue(label: "Visitor Type", value: toBeginningOfSentenceCase(widget.scan.data?.typevisitor) ?? "-"),
-            TextVaue(label: "Name", value: toBeginningOfSentenceCase(widget.scan.data?.name) ?? "-"),
-            TextVaue(label: "Company", value: widget.scan.data?.company ?? "-"),
-            TextVaue(label: "Visit for", value: widget.scan.data?.visitfordescription ?? "-"),
+            TextValue(label: "Visitor No.", value: widget.scan.nomorvisit.toString()),
+            TextValue(label: "Visitor Type", value: toBeginningOfSentenceCase(widget.scan.data?.typevisitor) ?? "-"),
+            TextValue(label: "Name", value: toBeginningOfSentenceCase(widget.scan.data?.name) ?? "-"),
+            TextValue(label: "Company", value: widget.scan.data?.company ?? "-"),
+            TextValue(label: "Visit for", value: widget.scan.data?.visitfordescription ?? "-"),
             if (widget.scan.data?.status == 'out')
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),

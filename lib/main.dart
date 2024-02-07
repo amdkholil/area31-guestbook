@@ -16,11 +16,12 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Guest Book',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.amber),
         useMaterial3: true,
       ),
+      debugShowCheckedModeBanner: false,
       routes: AppRoute.router,
-      initialRoute: '/',
+      initialRoute: '/init',
     );
   }
 }

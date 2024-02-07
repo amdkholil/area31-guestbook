@@ -3,15 +3,24 @@ class Scan {
   String? status;
   bool? error;
   String? detail;
+  String? code;
   Data? data;
 
-  Scan({this.nomorvisit, this.status, this.error, this.detail, this.data});
+  Scan({
+    this.nomorvisit,
+    this.status,
+    this.error,
+    this.detail,
+    this.data,
+    this.code,
+  });
 
   Scan.fromJson(Map<String, dynamic> json) {
     nomorvisit = json['nomorvisit'];
     status = json['status'];
     error = json['error'];
     detail = json['detail'];
+    code = json['code'];
     data = json['data'] != null ? Data.fromJson(json['data']) : null;
   }
 
@@ -20,6 +29,7 @@ class Scan {
     data['nomorvisit'] = nomorvisit;
     data['status'] = status;
     data['error'] = error;
+    data['code'] = code;
     data['detail'] = detail;
     if (this.data != null) {
       data['data'] = this.data!.toJson();
