@@ -7,6 +7,7 @@ import 'package:guestbook/app/app.dart';
 import 'package:guestbook/utils/utils.dart';
 import 'package:lottie/lottie.dart';
 import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:tiny_alert/tiny_alert.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -52,6 +53,16 @@ class _HomePageState extends ConsumerState<HomePage> {
         );
       }),
     );
+  }
+
+  Future<void> _logout() async {
+    TinyAlert.confirm(context, title: "Confirmation?", message: "Are you sure you want to logout?",
+        onConfirm: () async {
+      await AuthService().logout();
+      if (mounted) {
+        Navigator.pushNamedAndRemoveUntil(context, '/init', (route) => false);
+      }
+    });
   }
 
   @override
@@ -171,6 +182,33 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                 ),
               ],
+            ),
+            Positioned(
+              right: 6,
+              top: 8,
+              child: PopupMenuButton(
+                child: const Icon(Icons.more_vert, color: Colors.white),
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    onTap: _logout,
+                    child: const Row(
+                      children: [
+                        Icon(
+                          Icons.logout,
+                          color: Colors.red,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          "Logout",
+                          style: TextStyle(
+                            color: Colors.red,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                ],
+              ),
             ),
           ],
         ),

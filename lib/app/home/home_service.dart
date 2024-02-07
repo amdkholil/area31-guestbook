@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:guestbook/app/app.dart';
 import 'package:guestbook/config/auth.dart';
+import 'package:guestbook/utils/error_catcher.dart';
 import 'package:intl/intl.dart';
 import 'package:logger/logger.dart';
 import 'package:http/http.dart' as http;
@@ -17,11 +18,12 @@ class HomeService {
   Future<Scan> getScan(String nomorvisit) async {
     try {
       Uri uri = Uri.parse('$api/visitor/api/detail/$nomorvisit');
+      String? accessToken = await AuthService().getAccessToken();
       final response = await http.get(
         uri,
         headers: {
-          'Authorization': '$auth',
           'Accept': 'application/json',
+          'Authorization': 'Bearer $accessToken',
         },
       );
       if (response.statusCode == 404) {
@@ -33,7 +35,7 @@ class HomeService {
       Scan scan = Scan.fromJson(body);
       return scan;
     } catch (e) {
-      log.e(e);
+      errorCatcher(e, StackTrace.current);
       rethrow;
     }
   }
@@ -51,6 +53,8 @@ class HomeService {
       };
       log.d(payload);
 
+      String? accessToken = await AuthService().getAccessToken();
+
       final response = await http.put(
         uri,
         body: jsonEncode(payload),
@@ -59,14 +63,14 @@ class HomeService {
           'Content-Type': 'application/json',
           'Accept-Encoding': 'gzip, deflate, br',
           'Timeout': '120000',
-          'Authorization': '$auth',
+          'Authorization': 'Bearer $accessToken',
         },
       );
       var body = jsonDecode(response.body);
       log.d(body);
       return body;
     } catch (e) {
-      log.e(e);
+      errorCatcher(e, StackTrace.current);
       rethrow;
     }
   }
@@ -81,6 +85,8 @@ class HomeService {
       };
       log.d(payload);
 
+      String? accessToken = await AuthService().getAccessToken();
+
       final response = await http.put(
         uri,
         body: jsonEncode(payload),
@@ -89,14 +95,14 @@ class HomeService {
           'Content-Type': 'application/json',
           'Accept-Encoding': 'gzip, deflate, br',
           'Timeout': '120000',
-          'Authorization': '$auth',
+          'Authorization': 'Bearer $accessToken',
         },
       );
       var body = jsonDecode(response.body);
       log.d(body);
       return body;
     } catch (e) {
-      log.e(e);
+      errorCatcher(e, StackTrace.current);
       rethrow;
     }
   }

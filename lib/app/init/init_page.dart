@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:guestbook/app/app.dart';
 
 class InitPage extends ConsumerStatefulWidget {
   const InitPage({super.key});
@@ -14,8 +15,11 @@ class _InitPageState extends ConsumerState<InitPage> {
   void initState() {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     Future.microtask(() async {
-      await Future.delayed(const Duration(seconds: 2));
-      if (mounted) Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
+      await Future.delayed(const Duration(seconds: 1));
+      var check = await ref.read(authRefresToken.future);
+      if (mounted) {
+        Navigator.pushNamedAndRemoveUntil(context, check == null ? '/login' : '/', (route) => false);
+      }
     });
     super.initState();
   }

@@ -49,11 +49,11 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                       width: size.width > 420 ? size.width * 0.4 : size.width * 0.6,
                     ),
                     const SizedBox(height: 12),
-                    TextVaue(label: "Visitor No.", value: scan?.nomorvisit.toString() ?? "-"),
-                    TextVaue(label: "Visitor Type", value: toBeginningOfSentenceCase(scan?.data?.typevisitor) ?? "-"),
-                    TextVaue(label: "Name", value: toBeginningOfSentenceCase(scan?.data?.name) ?? "-"),
-                    TextVaue(label: "Company", value: scan?.data?.company ?? "-"),
-                    TextVaue(label: "Visit for", value: scan?.data?.visitfordescription ?? "-"),
+                    TextValue(label: "Visitor No.", value: scan?.nomorvisit.toString() ?? "-"),
+                    TextValue(label: "Visitor Type", value: toBeginningOfSentenceCase(scan?.data?.typevisitor) ?? "-"),
+                    TextValue(label: "Name", value: toBeginningOfSentenceCase(scan?.data?.name) ?? "-"),
+                    TextValue(label: "Company", value: scan?.data?.company ?? "-"),
+                    TextValue(label: "Visit for", value: scan?.data?.visitfordescription ?? "-"),
                   ],
                 ),
               ),
@@ -85,8 +85,9 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                         showDialog(
                           context: context,
                           builder: (context) => AlertDialog(
-                            title: const Text("Success!"),
-                            content: const Text("Check in successfully!"),
+                            backgroundColor: Colors.grey[900]!.withOpacity(0.9),
+                            title: const Text("Success!", style: TextStyle(color: Colors.white)),
+                            content: const Text("Check in successfully!", style: TextStyle(color: Colors.white)),
                             actions: [
                               ElevatedButton(
                                 onPressed: () {
