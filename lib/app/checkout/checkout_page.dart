@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:guestbook/app/app.dart';
 import 'package:intl/intl.dart';
-import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button_plus/rounded_loading_button.dart';
 
 class CheckOutPage extends ConsumerStatefulWidget {
   const CheckOutPage({super.key});
@@ -85,7 +85,7 @@ class _CheckOutPageState extends ConsumerState<CheckOutPage> {
                     var checkin = await HomeService().checkout(scan!.nomorvisit.toString());
                     if (checkin['status'] == 'success out') {
                       btnCtrl.success();
-                      if (mounted) {
+                      if (context.mounted) {
                         showDialog(
                           context: context,
                           builder: (context) => AlertDialog(
@@ -108,7 +108,7 @@ class _CheckOutPageState extends ConsumerState<CheckOutPage> {
                       }
                     } else {
                       btnCtrl.error();
-                      if (mounted) {
+                      if (context.mounted) {
                         showDialog(
                           context: context,
                           builder: (context) => AlertDialog(

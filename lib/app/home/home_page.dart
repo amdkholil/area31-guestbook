@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:guestbook/app/app.dart';
 import 'package:guestbook/utils/utils.dart';
 import 'package:lottie/lottie.dart';
-import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button_plus/rounded_loading_button.dart';
 import 'package:tiny_alert/tiny_alert.dart';
 
 class HomePage extends ConsumerStatefulWidget {
@@ -109,7 +109,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
                 const SizedBox(height: 35),
                 FlutterCarousel(
-                  options: CarouselOptions(
+                  options: FlutterCarouselOptions(
                     height: size.width * 0.35,
                     autoPlay: true,
                     enableInfiniteScroll: true,
@@ -160,11 +160,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                                   );
                                 },
                                 style: ButtonStyle(
-                                  shape: MaterialStateProperty.all(const CircleBorder()),
-                                  padding: MaterialStateProperty.all(const EdgeInsets.all(50)),
-                                  backgroundColor: MaterialStateProperty.all(Colors.lightBlueAccent[200]),
-                                  overlayColor: MaterialStateProperty.resolveWith<Color?>((states) {
-                                    if (states.contains(MaterialState.pressed)) return Colors.lightGreen;
+                                  shape: WidgetStateProperty.all(const CircleBorder()),
+                                  padding: WidgetStateProperty.all(const EdgeInsets.all(50)),
+                                  backgroundColor: WidgetStateProperty.all(Colors.lightBlueAccent[200]),
+                                  overlayColor: WidgetStateProperty.resolveWith<Color?>((states) {
+                                    if (states.contains(WidgetState.pressed)) return Colors.lightGreen;
                                     return Colors.greenAccent;
                                   }),
                                 ),

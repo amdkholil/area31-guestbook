@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:guestbook/app/app.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button_plus/rounded_loading_button.dart';
 
 class TextValue extends StatelessWidget {
   const TextValue({
@@ -53,13 +53,15 @@ class _PopupScanState extends ConsumerState<PopupScan> {
     var checkin = await HomeService().checkout(scan.nomorvisit.toString());
     if (mounted) Navigator.pop(context);
     if (checkin['status'] == 'success out') {
-      if (context.mounted) {
+      if (mounted) {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
             backgroundColor: Colors.grey[800]!.withOpacity(0.8),
-            title: const Text("Success!", style: TextStyle(color: Colors.white)),
-            content: const Text("Check out successfully!\nThank you for using our service.",
+            title:
+                const Text("Success!", style: TextStyle(color: Colors.white)),
+            content: const Text(
+                "Check out successfully!\nThank you for using our service.",
                 style: TextStyle(color: Colors.white)),
             actions: [
               ElevatedButton(
@@ -77,7 +79,7 @@ class _PopupScanState extends ConsumerState<PopupScan> {
         );
       }
     } else {
-      if (context.mounted) {
+      if (mounted) {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
@@ -104,7 +106,8 @@ class _PopupScanState extends ConsumerState<PopupScan> {
   @override
   Widget build(BuildContext context) {
     if (widget.scan.error == true ||
-        (widget.scan.data?.leveloneValidation != true || widget.scan.data?.validasidata != true)) {
+        (widget.scan.data?.leveloneValidation != true ||
+            widget.scan.data?.validasidata != true)) {
       String msg = 'Your QR-Code can no longer be used!';
       if (widget.scan.data?.status == 'expired') {
         msg = "QR-Code expired";
@@ -157,11 +160,22 @@ class _PopupScanState extends ConsumerState<PopupScan> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextValue(label: "Visitor No.", value: widget.scan.nomorvisit.toString()),
-            TextValue(label: "Visitor Type", value: toBeginningOfSentenceCase(widget.scan.data?.typevisitor) ?? "-"),
-            TextValue(label: "Name", value: toBeginningOfSentenceCase(widget.scan.data?.name) ?? "-"),
-            TextValue(label: "Company", value: widget.scan.data?.company ?? "-"),
-            TextValue(label: "Visit for", value: widget.scan.data?.visitfordescription ?? "-"),
+            TextValue(
+                label: "Visitor No.", value: widget.scan.nomorvisit.toString()),
+            TextValue(
+                label: "Visitor Type",
+                value:
+                    toBeginningOfSentenceCase(widget.scan.data?.typevisitor) ??
+                        "-"),
+            TextValue(
+                label: "Name",
+                value:
+                    toBeginningOfSentenceCase(widget.scan.data?.name) ?? "-"),
+            TextValue(
+                label: "Company", value: widget.scan.data?.company ?? "-"),
+            TextValue(
+                label: "Visit for",
+                value: widget.scan.data?.visitfordescription ?? "-"),
             if (widget.scan.data?.status == 'out')
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
@@ -205,11 +219,13 @@ class _PopupScanState extends ConsumerState<PopupScan> {
                         maxWidth: 1080,
                       )
                           .then((xFile) {
-                        Navigator.pop(context);
-                        if (xFile != null) {
-                          File file = File(xFile.path);
-                          ref.read(photo.notifier).state = file;
-                          Navigator.pushNamed(context, '/checkin');
+                        if (context.mounted) {
+                          Navigator.pop(context);
+                          if (xFile != null) {
+                            File file = File(xFile.path);
+                            ref.read(photo.notifier).state = file;
+                            Navigator.pushNamed(context, '/checkin');
+                          }
                         }
                       });
                     },
