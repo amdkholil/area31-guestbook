@@ -10,6 +10,21 @@ rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
+// Some older Flutter plugins (for example qr_code_scanner 1.0.1) do not
+// declare an Android namespace, which AGP 8 requires. Fall back to the
+// plugin's Maven group so the release build works from a clean pub cache.
+subprojects {
+    afterEvaluate { project ->
+        if (project.hasProperty("android")) {
+            project.android {
+                if (namespace == null) {
+                    namespace project.group
+                }
+            }
+        }
+    }
+}
+
 subprojects {
     project.evaluationDependsOn(":app")
 }
