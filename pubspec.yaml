@@ -1,7 +1,7 @@
 name: guestbook
 description: "Guestbook VMS Area31"
 publish_to: 'none'
-version: 1.2.0
+version: 1.3.0+2
 
 environment:
   sdk: '>=3.2.3 <4.0.0'
@@ -9,7 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.2
   http: ^1.1.2
   flutter_riverpod: ^2.4.0
   flutter_dotenv: ^6.0.0
@@ -18,13 +17,21 @@ dependencies:
   rounded_loading_button_plus: ^3.0.1
   double_back_to_close_app: ^2.1.0
   qr_code_scanner: ^1.0.1
-  image_picker: ^1.0.6
-  lottie: ^3.2.0
-  flutter_carousel_widget: ^3.1.0
   plugin_platform_interface: ^2.1.8
   flutter_secure_storage: ^9.0.0
   tiny_alert: ^1.1.0
   jose: ^0.3.4
+  camera: ^0.11.2+1
+  google_mlkit_face_detection: ^0.14.0
+  shared_preferences: ^2.5.3
+  package_info_plus: ^9.0.1
+  permission_handler: ^12.0.1
+  open_filex: ^5.0.0
+  path_provider: ^2.1.5
+  sqflite: ^2.4.2
+  path: ^1.9.1
+  video_player: ^2.10.1
+  device_info_plus: ^12.4.0
 
 dev_dependencies:
   flutter_test:
@@ -32,6 +39,7 @@ dev_dependencies:
   flutter_native_splash: ^2.4.1
   flutter_lints: ^6.0.0
   change_app_package_name: ^1.1.0
+  sqflite_common_ffi: ^2.3.6
   # dart pub run change_app_package_name:main com.new.package.name
 
 flutter:
@@ -39,8 +47,9 @@ flutter:
 
   assets:
     - .env
-    - assets/img/
-    - assets/lottie/
+    - assets/img/logo_small.png
+    - assets/img/splash.png
+    - assets/img/slide-1.png
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
 

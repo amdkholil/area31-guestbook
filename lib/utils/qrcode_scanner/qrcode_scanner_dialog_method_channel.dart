@@ -15,7 +15,8 @@ class MethodChannelQrCodeScannerDialog extends QrCodeScannerDialogPlatform {
 
   @override
   Future<String?> getPlatformVersion() async {
-    final version = await methodChannel.invokeMethod<String>('getPlatformVersion');
+    final version =
+        await methodChannel.invokeMethod<String>('getPlatformVersion');
     return version;
   }
 
@@ -130,8 +131,12 @@ class _ScannerWidgetState extends State<ScannerWidget> {
                       onPressed: () {
                         setState(() {
                           CameraFacing cameraFacing =
-                              widget.cameraFacing == CameraFacing.back ? CameraFacing.front : CameraFacing.back;
-                          if (widget.onCameraChanged != null) widget.onCameraChanged!(cameraFacing);
+                              widget.cameraFacing == CameraFacing.back
+                                  ? CameraFacing.front
+                                  : CameraFacing.back;
+                          if (widget.onCameraChanged != null) {
+                            widget.onCameraChanged!(cameraFacing);
+                          }
                           controller?.flipCamera();
                         });
                       },
@@ -152,7 +157,8 @@ class _ScannerWidgetState extends State<ScannerWidget> {
   }
 
   Widget _buildQrView(BuildContext context) {
-    double smallestDimension = min(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height);
+    double smallestDimension = min(
+        MediaQuery.of(context).size.width, MediaQuery.of(context).size.height);
 
     smallestDimension = min(smallestDimension, 550);
 

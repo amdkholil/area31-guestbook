@@ -18,7 +18,8 @@ class _InitPageState extends ConsumerState<InitPage> {
       await Future.delayed(const Duration(seconds: 1));
       var check = await ref.read(authRefresToken.future);
       if (mounted) {
-        Navigator.pushNamedAndRemoveUntil(context, check == null ? '/login' : '/', (route) => false);
+        Navigator.pushNamedAndRemoveUntil(
+            context, check == null ? '/login' : '/', (route) => false);
       }
     });
     super.initState();

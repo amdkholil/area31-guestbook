@@ -1,8 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:guestbook/app/app.dart';
 import 'package:intl/intl.dart';
 import 'package:rounded_loading_button_plus/rounded_loading_button.dart';
+
+const _bg = Color(0xFF070B08);
+const _surface = Color(0xFF111711);
+const _gold = Color(0xFFC9C94F);
+const _text = Color(0xFFF7F7F2);
+const _muted = Color(0xFFA7AD9E);
 
 class CheckOutPage extends ConsumerStatefulWidget {
   const CheckOutPage({super.key});
@@ -13,134 +21,268 @@ class CheckOutPage extends ConsumerStatefulWidget {
 
 class _CheckOutPageState extends ConsumerState<CheckOutPage> {
   RoundedLoadingButtonController btnCtrl = RoundedLoadingButtonController();
-  @override
-  Widget build(BuildContext context) {
-    Size size = MediaQuery.of(context).size;
-    Scan? scan = ref.read(homeScaned);
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Column(
-        mainAxisSize: MainAxisSize.max,
-        children: [
-          Align(
-            alignment: Alignment.topCenter,
-            child: Hero(
-              tag: 'hero',
-              child: Padding(
-                padding: const EdgeInsets.only(top: 30),
-                child: Image.asset(
-                  'assets/img/splash.png',
-                  width: 150,
-                ),
-              ),
-            ),
+
+  Future<void> _retake() async {
+    final result = await Navigator.push<File>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FaceCapturePage(
+          mode: FaceCaptureMode.checkOut,
+          faceOverlayEnabled: ref.read(faceOverlayEnabled),
+          faceVisibilityEnabled: ref.read(faceVisibilityEnabled),
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+    ref.read(photo.notifier).state = result;
+    setState(() {});
+  }
+
+  Future<void> _confirm(Scan scan, File photo) async {
+    try {
+      final result =
+          await HomeService().checkout(scan.nomorvisit.toString(), photo);
+      if (!mounted) return;
+      if (result['status'] == 'success out') {
+        btnCtrl.success();
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => SuccessPage(isCheckIn: false, scan: scan),
           ),
-          Expanded(
-            child: SizedBox(
-              width: double.maxFinite,
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const SizedBox(height: 40),
-                    Image.file(
-                      ref.read(photo)!,
-                      width: size.width > 420 ? size.width * 0.4 : size.width * 0.6,
-                    ),
-                    const SizedBox(height: 12),
-                    TextValue(label: "Visitor No.", value: scan?.nomorvisit.toString() ?? "-"),
-                    TextValue(label: "Visitor Type", value: toBeginningOfSentenceCase(scan?.data?.typevisitor) ?? "-"),
-                    TextValue(label: "Name", value: toBeginningOfSentenceCase(scan?.data?.name) ?? "-"),
-                    TextValue(label: "Company", value: scan?.data?.company ?? "-"),
-                    TextValue(label: "Email", value: scan?.data?.email ?? "-"),
-                    TextValue(label: "Mobile phone", value: scan?.data?.mobilephone ?? "-"),
-                    TextValue(
-                        label: "ID Card", value: "${scan?.data?.idcardType ?? "-"} ${scan?.data?.idcardNo ?? "-"}"),
-                    TextValue(label: "Visit for", value: scan?.data?.visitfordescription ?? "-"),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Row(
-            mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              ElevatedButton(
-                onPressed: () => Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.grey,
-                  foregroundColor: Colors.black,
-                ),
-                child: const Text("Back"),
-              ),
-              SizedBox(
-                height: 43,
-                width: 150,
-                child: RoundedLoadingButton(
-                  controller: btnCtrl,
-                  onPressed: () async {
-                    var checkin = await HomeService().checkout(scan!.nomorvisit.toString());
-                    if (checkin['status'] == 'success out') {
-                      btnCtrl.success();
-                      if (context.mounted) {
-                        showDialog(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text("Success!"),
-                            content: const Text("Check out successfully!"),
-                            actions: [
-                              ElevatedButton(
-                                onPressed: () {
-                                  Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.grey,
-                                  foregroundColor: Colors.black,
-                                ),
-                                child: const Text("Back"),
-                              )
-                            ],
-                          ),
-                        );
-                      }
-                    } else {
-                      btnCtrl.error();
-                      if (context.mounted) {
-                        showDialog(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text("Error!"),
-                            content: const Text("Something wrong, please try again!"),
-                            actions: [
-                              ElevatedButton(
-                                onPressed: () {
-                                  Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.grey,
-                                  foregroundColor: Colors.black,
-                                ),
-                                child: const Text("Back"),
-                              )
-                            ],
-                          ),
-                        );
-                      }
-                    }
-                  },
-                  color: Colors.amber,
-                  child: const Text(
-                    "Confirm Check Out",
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ),
-              ),
-            ],
+        );
+      } else {
+        btnCtrl.error();
+        _showError();
+      }
+    } catch (_) {
+      if (!mounted) return;
+      btnCtrl.error();
+      _showError();
+    }
+  }
+
+  void _showError() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: _surface,
+        title: const Text('Gagal', style: TextStyle(color: _text)),
+        content: const Text(
+          'Check-out tidak berhasil. Silakan coba lagi.',
+          style: TextStyle(color: _muted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Tutup'),
           ),
         ],
+      ),
+    ).whenComplete(btnCtrl.reset);
+  }
+
+  void _goHome() {
+    Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scan = ref.watch(homeScaned);
+    final photoFile = ref.watch(photo);
+
+    return Scaffold(
+      backgroundColor: _bg,
+      body: SafeArea(
+        child: photoFile == null
+            ? _buildMissingPhoto()
+            : Column(
+                children: [
+                  _buildTopBar(),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildPhoto(photoFile),
+                          const SizedBox(height: 16),
+                          _buildSummary(scan),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: OutlinedButton.icon(
+                              onPressed: _retake,
+                              icon: const Icon(Icons.refresh, size: 18),
+                              label: const Text(
+                                'Ambil Ulang Foto',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: _text,
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.04),
+                                side: const BorderSide(
+                                  color: Color(0x33FFFFFF),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 56,
+                      child: RoundedLoadingButton(
+                        controller: btnCtrl,
+                        color: _gold,
+                        valueColor: Colors.black,
+                        onPressed: () => _confirm(scan!, photoFile),
+                        child: const Text(
+                          'KONFIRMASI CHECK OUT',
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _buildTopBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: _goHome,
+            icon: const Icon(Icons.close, color: _text),
+            tooltip: 'Tutup',
+          ),
+          const Expanded(
+            child: Center(
+              child: Text(
+                'Konfirmasi Check Out',
+                style: TextStyle(
+                  color: _text,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 48),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPhoto(File photo) {
+    return Container(
+      width: double.infinity,
+      height: 360,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.file(photo, fit: BoxFit.cover),
+          Positioned(
+            top: 16,
+            right: 16,
+            child: Container(
+              width: 32,
+              height: 32,
+              decoration: const BoxDecoration(
+                color: Color(0xFF22C55E),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.check, color: Colors.white, size: 18),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummary(Scan? scan) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            toBeginningOfSentenceCase(scan?.data?.name ?? '-') ?? '-',
+            style: const TextStyle(
+              color: _text,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            scan?.data?.company ?? '-',
+            style: const TextStyle(color: _muted, fontSize: 11),
+          ),
+          const SizedBox(height: 12),
+          const Divider(color: Color(0x1FFFFFFF), height: 1),
+          const SizedBox(height: 10),
+          TextValue(
+            label: 'No. kunjungan',
+            value: scan?.nomorvisit?.toString() ?? '-',
+          ),
+          TextValue(
+            label: 'Tujuan',
+            value: scan?.data?.visitfordescription ?? '-',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMissingPhoto() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Foto tamu belum tersedia.',
+              style: TextStyle(color: _text),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _goHome,
+              child: const Text('Kembali ke Home'),
+            ),
+          ],
+        ),
       ),
     );
   }

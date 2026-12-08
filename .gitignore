@@ -50,3 +50,7 @@ app.*.map.json
 android/app/build/*
 android/build/*
 .android_backup
+
+# Local agent tooling and image editor metadata
+.agents/
+assets/img/.comments/

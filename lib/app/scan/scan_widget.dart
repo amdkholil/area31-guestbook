@@ -3,9 +3,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:guestbook/app/app.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:rounded_loading_button_plus/rounded_loading_button.dart';
+
+const _surface = Color(0xFF111711);
+const _gold = Color(0xFFC9C94F);
+const _text = Color(0xFFF7F7F2);
+const _muted = Color(0xFFA7AD9E);
+const _border = Color(0x1FFFFFFF);
 
 class TextValue extends StatelessWidget {
   const TextValue({
@@ -20,17 +24,18 @@ class TextValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: const TextStyle(color: _muted, fontSize: 9),
           ),
+          const SizedBox(height: 2),
           Text(
             value,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontSize: 14),
+            style: const TextStyle(color: _text, fontSize: 11),
           ),
         ],
       ),
@@ -47,212 +52,324 @@ class PopupScan extends ConsumerStatefulWidget {
 }
 
 class _PopupScanState extends ConsumerState<PopupScan> {
-  RoundedLoadingButtonController btnOutCtrl = RoundedLoadingButtonController();
+  Future<void> _openCapture(FaceCaptureMode mode, String route) async {
+    final navigator = Navigator.of(context);
+    final overlayEnabled = ref.read(faceOverlayEnabled);
+    final visibilityEnabled = ref.read(faceVisibilityEnabled);
+    final captured = await navigator.push<File>(
+      MaterialPageRoute(
+        builder: (_) => FaceCapturePage(
+          mode: mode,
+          faceOverlayEnabled: overlayEnabled,
+          faceVisibilityEnabled: visibilityEnabled,
+        ),
+      ),
+    );
+    if (!mounted || captured == null) return;
 
-  Future<void> _checkout({required Scan scan}) async {
-    var checkin = await HomeService().checkout(scan.nomorvisit.toString());
-    if (mounted) Navigator.pop(context);
-    if (checkin['status'] == 'success out') {
-      if (mounted) {
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            backgroundColor: Colors.grey[800]!.withOpacity(0.8),
-            title:
-                const Text("Success!", style: TextStyle(color: Colors.white)),
-            content: const Text(
-                "Check out successfully!\nThank you for using our service.",
-                style: TextStyle(color: Colors.white)),
-            actions: [
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.grey,
-                  foregroundColor: Colors.black,
-                ),
-                child: const Text("Back"),
-              )
-            ],
-          ),
-        );
-      }
-    } else {
-      if (mounted) {
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text("Error!"),
-            content: const Text("Something wrong, please try again!"),
-            actions: [
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.grey,
-                  foregroundColor: Colors.black,
-                ),
-                child: const Text("Back"),
-              )
-            ],
-          ),
-        );
-      }
+    ref.read(homeScaned.notifier).state = widget.scan;
+    ref.read(photo.notifier).state = captured;
+    navigator.pop();
+    navigator.pushNamed(route);
+  }
+
+  String get _name => widget.scan.data?.name ?? '-';
+
+  String get _initials {
+    final parts = _name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return '?';
+    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
+    return (parts.first.substring(0, 1) + parts[1].substring(0, 1))
+        .toUpperCase();
+  }
+
+  String get _statusLabel {
+    final status = widget.scan.data?.status;
+    if (status == 'waiting') return 'WAITING';
+    if (status == 'in') return 'IN';
+    if (status == 'out') return 'OUT';
+    return 'INVALID';
+  }
+
+  Color get _statusColor {
+    final status = widget.scan.data?.status;
+    if (status == 'waiting') return _gold;
+    if (status == 'in') return const Color(0xFF7BDFA2);
+    return _muted;
+  }
+
+  String get _errorMessage {
+    if (widget.scan.data?.status == 'expired') return 'QR sudah kedaluwarsa.';
+    if (widget.scan.data?.status == 'out') {
+      return 'QR sudah digunakan untuk check-out.';
     }
+    if (widget.scan.status == "Not Validation") {
+      return 'QR memerlukan validasi.';
+    }
+    if (widget.scan.data?.leveloneValidation == false) {
+      return 'QR memerlukan validasi level one.';
+    }
+    if (widget.scan.data?.validasidata == false) {
+      return 'QR memerlukan validasi data.';
+    }
+    if (widget.scan.status == 'not found' || widget.scan.status == 'ERROR') {
+      return 'QR tidak terdaftar.';
+    }
+    if (widget.scan.code == 'token_not_valid') {
+      return 'QR tidak valid atau sudah kedaluwarsa.';
+    }
+    return 'QR tidak dapat digunakan lagi.';
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.scan.error == true ||
-        (widget.scan.data?.leveloneValidation != true ||
-            widget.scan.data?.validasidata != true)) {
-      String msg = 'Your QR-Code can no longer be used!';
-      if (widget.scan.data?.status == 'expired') {
-        msg = "QR-Code expired";
-      } else if (widget.scan.data?.status == 'out') {
-        msg = "QR Code has been successfully checked out";
-      } else if (widget.scan.status == 'Your status is out') {
-        msg = "QR-Code can no longer be used!";
-      } else if (widget.scan.status == "Not Validation") {
-        msg = "QR-Code Required validation!";
-      } else if (widget.scan.data?.leveloneValidation == false) {
-        msg = "QR-Code Required validation level one!";
-      } else if (widget.scan.data?.validasidata == false) {
-        msg = "QR-Code Required validation!";
-      } else if (widget.scan.status == 'not found') {
-        msg = "QR-Code is not registered!";
-      } else if (widget.scan.code == 'token_not_valid') {
-        msg = "QR-Code is invalid or expired!";
-      } else if (widget.scan.status == 'ERROR') {
-        msg = "QR-Code is not registered!";
-      }
+    final popupWidth =
+        (MediaQuery.of(context).size.width - 32).clamp(280.0, 350.0).toDouble();
+    final invalid = widget.scan.error == true ||
+        widget.scan.data?.leveloneValidation != true ||
+        widget.scan.data?.validasidata != true;
 
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+    if (invalid) {
+      return Container(
+        width: popupWidth,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: _surface,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: _border),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 20),
-            Text(
-              msg,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, color: Colors.white),
-            ),
-            const SizedBox(height: 30),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.grey,
-                foregroundColor: Colors.black,
+            Container(
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(
+                color: Color(0x22EF4444),
+                shape: BoxShape.circle,
               ),
-              onPressed: () => Navigator.pop(context),
-              child: const Text("Back"),
+              child: const Icon(
+                Icons.qr_code_2,
+                color: Color(0xFFEF4444),
+                size: 24,
+              ),
+            ),
+            const SizedBox(height: 14),
+            const Text(
+              'QR tidak dapat digunakan',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: _text,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              _errorMessage,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: _muted, fontSize: 12, height: 1.4),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white.withValues(alpha: 0.08),
+                  foregroundColor: _text,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                ),
+                child: const Text('Kembali'),
+              ),
             ),
           ],
         ),
       );
     }
+
     return Container(
-      width: 400,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextValue(
-                label: "Visitor No.", value: widget.scan.nomorvisit.toString()),
-            TextValue(
-                label: "Visitor Type",
-                value:
-                    toBeginningOfSentenceCase(widget.scan.data?.typevisitor) ??
-                        "-"),
-            TextValue(
-                label: "Name",
-                value:
-                    toBeginningOfSentenceCase(widget.scan.data?.name) ?? "-"),
-            TextValue(
-                label: "Company", value: widget.scan.data?.company ?? "-"),
-            TextValue(
-                label: "Visit for",
-                value: widget.scan.data?.visitfordescription ?? "-"),
-            if (widget.scan.data?.status == 'out')
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
+      width: popupWidth,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: _border),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  color: Color(0x26C9C94F),
+                  shape: BoxShape.circle,
+                ),
                 child: Text(
-                  "QR Code has been used to check out, thank you for visiting..",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.amber[200],
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                  _initials,
+                  style: const TextStyle(
+                    color: _gold,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.grey,
-                    foregroundColor: Colors.black,
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text("Back"),
-                ),
-                if (widget.scan.data?.status == 'waiting')
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.amber,
-                      foregroundColor: Colors.black,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      toBeginningOfSentenceCase(_name) ?? _name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: _text,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                    onPressed: () {
-                      ref.read(homeScaned.notifier).state = widget.scan;
-                      ImagePicker()
-                          .pickImage(
-                        source: ImageSource.camera,
-                        preferredCameraDevice: CameraDevice.front,
-                        imageQuality: 80,
-                        maxHeight: 1080,
-                        maxWidth: 1080,
-                      )
-                          .then((xFile) {
-                        if (context.mounted) {
-                          Navigator.pop(context);
-                          if (xFile != null) {
-                            File file = File(xFile.path);
-                            ref.read(photo.notifier).state = file;
-                            Navigator.pushNamed(context, '/checkin');
-                          }
-                        }
-                      });
-                    },
-                    child: const Text("Check In"),
+                    const SizedBox(height: 2),
+                    Text(
+                      widget.scan.data?.company ?? '-',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: _muted, fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: _statusColor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  _statusLabel,
+                  style: TextStyle(
+                    color: _statusColor,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
                   ),
-                if (widget.scan.data?.status == 'in')
-                  SizedBox(
-                    width: 100,
-                    height: 40,
-                    child: RoundedLoadingButton(
-                      controller: btnOutCtrl,
-                      color: Colors.amber,
-                      valueColor: Colors.black,
-                      onPressed: () async {
-                        await _checkout(scan: widget.scan);
-                        btnOutCtrl.reset();
-                      },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Divider(color: _border, height: 1),
+          const SizedBox(height: 10),
+          TextValue(
+            label: 'No. kunjungan',
+            value: widget.scan.nomorvisit?.toString() ?? '-',
+          ),
+          TextValue(
+            label: 'Tipe tamu',
+            value:
+                toBeginningOfSentenceCase(widget.scan.data?.typevisitor) ?? '-',
+          ),
+          TextValue(
+            label: 'Tujuan',
+            value: widget.scan.data?.visitfordescription ?? '-',
+          ),
+          if (widget.scan.data?.status == 'out')
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text(
+                'QR sudah digunakan untuk check-out.',
+                style: TextStyle(
+                  color: _gold,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white.withValues(alpha: 0.08),
+                      foregroundColor: _text,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                    ),
+                    child: const Text('Kembali'),
+                  ),
+                ),
+              ),
+              if (widget.scan.data?.status == 'waiting') ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SizedBox(
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: () => _openCapture(
+                        FaceCaptureMode.checkIn,
+                        '/checkin',
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _gold,
+                        foregroundColor: Colors.black,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                      ),
                       child: const Text(
-                        "Check Out",
-                        style: TextStyle(color: Colors.black),
+                        'Check In',
+                        style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
+                ),
               ],
-            )
-          ],
-        ),
+              if (widget.scan.data?.status == 'in') ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SizedBox(
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: () => _openCapture(
+                        FaceCaptureMode.checkOut,
+                        '/checkout',
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _gold,
+                        foregroundColor: Colors.black,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                      ),
+                      child: const Text(
+                        'Check Out',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
       ),
     );
   }

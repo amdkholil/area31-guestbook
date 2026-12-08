@@ -64,7 +64,7 @@ class Data {
   String? photo;
   String? photoData;
   int? createGroupBy;
-  String? updatedBy;
+  int? updatedBy;
   String? createdAt;
   String? updatedAt;
   bool? isMulti;

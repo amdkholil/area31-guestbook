@@ -1,0 +1,13 @@
+{
+  // Gunakan Dart dari Flutter SDK yang dikelola FVM untuk language server.
+  // Path relatif di-resolve dari root project, jadi tetap portabel
+  // selama versi FVM sudah di-install lewat `fvm install`.
+  "lsp": {
+    "dart": {
+      "binary": {
+        "path": ".fvm/flutter_sdk/bin/dart",
+        "arguments": ["language-server", "--protocol=lsp"]
+      }
+    }
+  }
+}

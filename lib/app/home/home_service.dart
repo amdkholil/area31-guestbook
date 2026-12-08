@@ -34,8 +34,8 @@ class HomeService {
       log.d(body);
       Scan scan = Scan.fromJson(body);
       return scan;
-    } catch (e) {
-      errorCatcher(e, StackTrace.current);
+    } catch (e, stackTrace) {
+      errorCatcher(e, stackTrace);
       rethrow;
     }
   }
@@ -75,12 +75,15 @@ class HomeService {
     }
   }
 
-  Future<Map<String, dynamic>> checkout(String nomorvisit) async {
+  Future<Map<String, dynamic>> checkout(String nomorvisit, File photo) async {
     try {
       Uri uri = Uri.parse("$api/visitor/api/$nomorvisit/status");
 
+      Uint8List photoBytes = await photo.readAsBytes();
+      String photoData = base64Encode(photoBytes);
       Map<String, String> payload = {
         'status': 'out',
+        'photo_data': photoData,
         'checkout_at': DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now()),
       };
       log.d(payload);

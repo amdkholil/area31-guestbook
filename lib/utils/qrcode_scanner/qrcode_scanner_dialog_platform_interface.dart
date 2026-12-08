@@ -10,7 +10,8 @@ abstract class QrCodeScannerDialogPlatform extends PlatformInterface {
 
   static final Object _token = Object();
 
-  static QrCodeScannerDialogPlatform _instance = MethodChannelQrCodeScannerDialog();
+  static QrCodeScannerDialogPlatform _instance =
+      MethodChannelQrCodeScannerDialog();
 
   /// The default instance of [QrCodeScannerDialogPlatform] to use.
   ///

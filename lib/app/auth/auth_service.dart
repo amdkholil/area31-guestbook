@@ -12,7 +12,8 @@ class AuthService {
   final _log = Logger();
   final api = dotenv.env['API'];
 
-  Future<AuthModel?> login({required String username, required String password}) async {
+  Future<AuthModel?> login(
+      {required String username, required String password}) async {
     try {
       Uri url = Uri.parse("$api/api/token/");
 

@@ -17,13 +17,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   TextEditingController user = TextEditingController();
   TextEditingController pass = TextEditingController();
-  RoundedLoadingButtonController buttonController = RoundedLoadingButtonController();
+  RoundedLoadingButtonController buttonController =
+      RoundedLoadingButtonController();
   AuthService authService = AuthService();
   bool hidePass = true;
 
   Future<void> _login() async {
     if (_formKey.currentState!.validate()) {
-      var auth = await authService.login(username: user.text, password: pass.text);
+      var auth =
+          await authService.login(username: user.text, password: pass.text);
       if (auth != null) {
         if (auth.access != null && auth.refresh != null) {
           buttonController.success();
@@ -33,14 +35,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         } else {
           buttonController.error();
           if (mounted) {
-            TinyAlert.warning(context, title: 'Failed!', message: auth.detail ?? "Please check your credentials!");
+            TinyAlert.warning(context,
+                title: 'Failed!',
+                message: auth.detail ?? "Please check your credentials!");
           }
         }
       }
     } else {
       buttonController.error();
       if (mounted) {
-        TinyAlert.error(context, title: 'Error!', message: 'Something went wrong!');
+        TinyAlert.error(context,
+            title: 'Error!', message: 'Something went wrong!');
       }
     }
   }
@@ -72,7 +77,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                   const Text(
                     'Login',
-                    style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.amber),
+                    style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.amber),
                   ),
                   const SizedBox(height: 40),
                   TextFormField(
@@ -116,7 +124,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 hidePass = !hidePass;
                               });
                             },
-                            child: hidePass ? const Text("show") : const Text("hide"),
+                            child: hidePass
+                                ? const Text("show")
+                                : const Text("hide"),
                           ))
                     ],
                   ),
@@ -131,7 +141,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     color: Colors.amber[700],
                     child: const Text(
                       'Login',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],

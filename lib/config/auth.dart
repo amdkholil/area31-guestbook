@@ -6,5 +6,6 @@ class Auth {
   String? username = dotenv.env['USERNAME'];
   String? password = dotenv.env['PASSWORD'];
 
-  String get basicAuth => 'Basic ${base64Encode(utf8.encode('$username:$password'))}';
+  String get basicAuth =>
+      'Basic ${base64Encode(utf8.encode('$username:$password'))}';
 }

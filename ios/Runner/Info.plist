@@ -47,5 +47,7 @@
 		<true/>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<key>NSCameraUsageDescription</key>
+		<string>Aplikasi memerlukan kamera untuk mengambil foto tamu saat check-in dan check-out.</string>
 	</dict>
 </plist>
