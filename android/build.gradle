@@ -10,9 +10,9 @@ rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
-// Some older Flutter plugins (for example qr_code_scanner 1.0.1) do not
-// declare an Android namespace, which AGP 8 requires. Fall back to the
-// plugin's Maven group so the release build works from a clean pub cache.
+// Some older Flutter plugins do not declare an Android namespace (required by
+// AGP 8) or consistent Java/Kotlin JVM targets (required by Kotlin 2). Normalise
+// both for every plugin subproject so clean builds work from an empty pub cache.
 subprojects {
     afterEvaluate { project ->
         if (project.hasProperty("android")) {
@@ -20,6 +20,15 @@ subprojects {
                 if (namespace == null) {
                     namespace project.group
                 }
+                compileOptions {
+                    sourceCompatibility JavaVersion.VERSION_17
+                    targetCompatibility JavaVersion.VERSION_17
+                }
+            }
+        }
+        project.tasks.configureEach { task ->
+            if (task.class.name.startsWith("org.jetbrains.kotlin.gradle.tasks.KotlinCompile")) {
+                task.kotlinOptions.jvmTarget = "17"
             }
         }
     }
