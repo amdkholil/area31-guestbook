@@ -4,9 +4,9 @@ Aplikasi kiosk Android untuk visitor management di AREA31. Tamu memindai QR kunj
 
 ## Tangkapan Layar
 
-| Home | Menu | Pengaturan |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/home.png" width="240" alt="Home kiosk"> | <img src="docs/screenshots/menu.png" width="240" alt="Menu kiosk"> | <img src="docs/screenshots/pengaturan.png" width="240" alt="Halaman pengaturan"> |
+| Home | Konfirmasi Check In | Konfirmasi Check Out | Pengaturan |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/home.png" width="200" alt="Home kiosk"> | <img src="docs/screenshots/checkin.png" width="200" alt="Konfirmasi check in"> | <img src="docs/screenshots/checkout.png" width="200" alt="Konfirmasi check out"> | <img src="docs/screenshots/pengaturan.png" width="200" alt="Halaman pengaturan"> |
 
 ## Fitur
 
