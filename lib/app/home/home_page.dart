@@ -477,16 +477,6 @@ class _HomePageState extends ConsumerState<HomePage>
                               height: 1.13,
                             ),
                           ),
-                          const SizedBox(height: 10),
-                          const Text(
-                            'Pindai QR kunjungan Anda untuk check-in.\n'
-                            'Prosesnya kurang dari satu menit.',
-                            style: TextStyle(
-                              color: _muted,
-                              fontSize: 13,
-                              height: 1.45,
-                            ),
-                          ),
                           const SizedBox(height: 22),
                           _buildCarousel(),
                           const SizedBox(height: 22),
@@ -661,15 +651,6 @@ class _HomePageState extends ConsumerState<HomePage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'AREA31 KIOSK',
-                    style: TextStyle(
-                      color: _gold,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.4,
-                    ),
-                  ),
                   const SizedBox(height: 6),
                   Text(
                     item.title,
@@ -774,30 +755,85 @@ class _HomePageState extends ConsumerState<HomePage>
 
   Widget _buildSteps() {
     const steps = ['Pindai QR', 'Konfirmasi', 'Selesai'];
-    return Row(
-      children: [
-        for (var i = 0; i < steps.length; i++)
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '0${i + 1}',
-                  style: const TextStyle(
-                    color: _gold,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+      decoration: BoxDecoration(
+        color: _surface.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < steps.length; i++) ...[
+            if (i > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 14, left: 6, right: 6),
+                child: Container(
+                  width: 20,
+                  height: 1,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        _gold.withValues(alpha: 0.10),
+                        _gold.withValues(alpha: 0.35),
+                        _gold.withValues(alpha: 0.10),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  steps[i],
-                  style: const TextStyle(color: _text, fontSize: 11),
-                ),
-              ],
+              ),
+            Expanded(
+              child: Column(
+                children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i == 0 ? _gold : Colors.transparent,
+                      border: Border.all(
+                        color: i == 0 ? _gold : _gold.withValues(alpha: 0.28),
+                      ),
+                      boxShadow: i == 0
+                          ? [
+                              BoxShadow(
+                                color: _gold.withValues(alpha: 0.22),
+                                blurRadius: 14,
+                                spreadRadius: 1,
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Text(
+                      '0${i + 1}',
+                      style: TextStyle(
+                        color: i == 0 ? _bg : _gold,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 9),
+                  Text(
+                    steps[i],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: i == 0 ? _text : _muted,
+                      fontSize: 11,
+                      fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w500,
+                      letterSpacing: 0.1,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 
@@ -806,31 +842,72 @@ class _HomePageState extends ConsumerState<HomePage>
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
       child: Column(
         children: [
-          SizedBox(
-            width: double.infinity,
-            height: 64,
-            child: ElevatedButton.icon(
-              onPressed: _scan,
-              icon: const Icon(Icons.qr_code_2, color: Colors.black, size: 24),
-              label: const Text(
-                'PINDAI QR',
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
+          Container(
+            height: 120,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFE9E98F), _gold],
               ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _gold,
-                foregroundColor: Colors.black,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.22),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: _gold.withValues(alpha: 0.28),
+                  blurRadius: 24,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: _scan,
+                borderRadius: BorderRadius.circular(18),
+                splashColor: Colors.black.withValues(alpha: 0.06),
+                highlightColor: Colors.black.withValues(alpha: 0.04),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 14,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.qr_code_2_rounded,
+                          color: Colors.black,
+                          size: 40,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'PINDAI QR',
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 40),
           const Text(
             'Arahkan QR code ke kamera',
             style: TextStyle(color: _muted, fontSize: 11),
