@@ -4,6 +4,14 @@ Semua perubahan penting pada aplikasi ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
+## [1.3.1+3] - 2026-12-10
+
+### Diubah
+
+- Icon launcher Android dan iOS memakai logo Area31 (`assets/img/logo_small.png`) dengan background hitam.
+- Menambahkan adaptive icon Android (foreground + background `#000000`) dan aset `app_icon` 1024x1024.
+- Menambahkan `flutter_launcher_icons` dan konfigurasi `flutter_launcher_icons.yaml`.
+
 ## [1.3.0+2] - 2026-12-08
 
 ### Ditambahkan

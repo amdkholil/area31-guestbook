@@ -1,0 +1,10 @@
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/img/app_icon.png"
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: "assets/img/app_icon_foreground.png"
+  min_sdk_android: 21
+  # Sumber: assets/img/logo_small.png (303x100, landscape transparan)
+  # Dibuat jadi square 1024x1024 background hitam agar logo terang terbaca.
+  # Regenerate: fvm dart run flutter_launcher_icons
