@@ -4,6 +4,12 @@ Semua perubahan penting pada aplikasi ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
+## [1.3.2+4] - 2026-12-16
+
+### Diperbaiki
+
+- Build release memakai API production (`https://vms.area31.id`); rilis sebelumnya masih menunjuk API development karena secret `API_BASE_URL` belum diperbarui.
+
 ## [1.3.1+3] - 2026-12-10
 
 ### Diubah
