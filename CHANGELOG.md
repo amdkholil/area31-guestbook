@@ -4,6 +4,43 @@ Semua perubahan penting pada aplikasi ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
+## [1.3.5+7] - 2026-12-17
+
+### Diubah
+
+- Launcher icon Android & iOS diganti memakai mark Area31 dari SVG terbaru (emas `#bcc150` di background hitam) untuk icon legacy dan adaptive icon.
+- Home landscape ditata ulang agar lebih terisi dan proporsional: langkah-langkah (`_buildSteps`) dipindah ke atas tombol scan, kartu carousel memakai rasio 5:4 di bagian atas, teks footer pindah ke bawah kolom kiri, dan tombol **PINDAI QR** menjadi kartu persegi 200×200 yang terpusat.
+- Kartu carousel: area title & subtitle dibuat ringkas mengikuti tinggi konten sehingga media tampil lebih tinggi.
+
+## [1.3.4+6] - 2026-12-17
+
+### Diubah
+
+- Check-out kini langsung dari popup hasil pindai: tombol **Check Out** berwarna merah memanggil API tanpa face capture dan tanpa halaman konfirmasi foto.
+- Payload check-out hanya mengirim `status` `out` dan `checkout_at` (tanpa `photo_data`); saat berhasil aplikasi membuka halaman sukses Check Out lalu kembali ke Home.
+- Selama check-out berjalan tombol menampilkan indikator loading; kegagalan menampilkan pesan error di popup dan status tamu tetap `in`.
+
+### Dihapus
+
+- Halaman konfirmasi check-out (`CheckOutPage`), route `/checkout`, dan mode check-out pada `FaceCapturePage`; face capture tetap dipakai untuk check-in.
+
+## [1.3.3+5] - 2026-12-17
+
+### Ditambahkan
+
+- Dukungan orientasi landscape di seluruh alur (Home, login, inisialisasi, check-in/check-out, kamera, dan sukses) dengan layout responsif.
+- Background ambient baru (`AppBackground`) dengan grid/aksen glow yang konsisten di semua halaman.
+- Jam live di header Home.
+
+### Diubah
+
+- Orientasi Android mengikuti sensor; Flutter mengizinkan portrait dan landscape.
+- Layout Home landscape: kartu QR dan carousel disesuaikan agar proporsional.
+
+### Diperbaiki
+
+- Preview kamera saat check-in/check-out tidak lagi penyok atau miring di landscape: `CameraPreview` dipertahankan agar rotasi `camera_android_camerax` lengkap, tanpa `AspectRatio` tambahan yang mendistorsi gambar.
+
 ## [1.3.2+4] - 2026-12-16
 
 ### Diperbaiki

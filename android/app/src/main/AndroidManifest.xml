@@ -3,6 +3,7 @@
         android:label="Guestbook"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:screenOrientation="sensor"
         android:enableOnBackInvokedCallback="true">
         <activity
             android:name=".MainActivity"

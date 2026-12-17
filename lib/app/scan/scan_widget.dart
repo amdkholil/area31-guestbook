@@ -52,14 +52,17 @@ class PopupScan extends ConsumerStatefulWidget {
 }
 
 class _PopupScanState extends ConsumerState<PopupScan> {
-  Future<void> _openCapture(FaceCaptureMode mode, String route) async {
+  bool _checkingOut = false;
+  String? _checkoutError;
+
+  Future<void> _openCheckInCapture() async {
     final navigator = Navigator.of(context);
     final overlayEnabled = ref.read(faceOverlayEnabled);
     final visibilityEnabled = ref.read(faceVisibilityEnabled);
     final captured = await navigator.push<File>(
       MaterialPageRoute(
         builder: (_) => FaceCapturePage(
-          mode: mode,
+          mode: FaceCaptureMode.checkIn,
           faceOverlayEnabled: overlayEnabled,
           faceVisibilityEnabled: visibilityEnabled,
         ),
@@ -70,7 +73,41 @@ class _PopupScanState extends ConsumerState<PopupScan> {
     ref.read(homeScaned.notifier).state = widget.scan;
     ref.read(photo.notifier).state = captured;
     navigator.pop();
-    navigator.pushNamed(route);
+    navigator.pushNamed('/checkin');
+  }
+
+  Future<void> _checkout() async {
+    if (_checkingOut) return;
+    setState(() {
+      _checkingOut = true;
+      _checkoutError = null;
+    });
+
+    try {
+      final result =
+          await HomeService().checkout(widget.scan.nomorvisit.toString());
+      if (!mounted) return;
+      if (result['status'] == 'success out') {
+        final navigator = Navigator.of(context);
+        navigator.pop();
+        navigator.push(
+          MaterialPageRoute(
+            builder: (_) => SuccessPage(isCheckIn: false, scan: widget.scan),
+          ),
+        );
+      } else {
+        setState(() {
+          _checkingOut = false;
+          _checkoutError = 'Check-out tidak berhasil. Silakan coba lagi.';
+        });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _checkingOut = false;
+        _checkoutError = 'Check-out tidak berhasil. Silakan coba lagi.';
+      });
+    }
   }
 
   String get _name => widget.scan.data?.name ?? '-';
@@ -302,10 +339,14 @@ class _PopupScanState extends ConsumerState<PopupScan> {
                 child: SizedBox(
                   height: 48,
                   child: ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed:
+                        _checkingOut ? null : () => Navigator.pop(context),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white.withValues(alpha: 0.08),
                       foregroundColor: _text,
+                      disabledBackgroundColor:
+                          Colors.white.withValues(alpha: 0.04),
+                      disabledForegroundColor: _muted,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
@@ -321,10 +362,7 @@ class _PopupScanState extends ConsumerState<PopupScan> {
                   child: SizedBox(
                     height: 48,
                     child: ElevatedButton(
-                      onPressed: () => _openCapture(
-                        FaceCaptureMode.checkIn,
-                        '/checkin',
-                      ),
+                      onPressed: _checkingOut ? null : _openCheckInCapture,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _gold,
                         foregroundColor: Colors.black,
@@ -347,28 +385,48 @@ class _PopupScanState extends ConsumerState<PopupScan> {
                   child: SizedBox(
                     height: 48,
                     child: ElevatedButton(
-                      onPressed: () => _openCapture(
-                        FaceCaptureMode.checkOut,
-                        '/checkout',
-                      ),
+                      onPressed: _checkingOut ? null : _checkout,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _gold,
-                        foregroundColor: Colors.black,
+                        backgroundColor: const Color(0xFFDC2626),
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: const Color(0xFFDC2626),
+                        disabledForegroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
                         ),
                       ),
-                      child: const Text(
-                        'Check Out',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
+                      child: _checkingOut
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'Check Out',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
                     ),
                   ),
                 ),
               ],
             ],
           ),
+          if (_checkoutError != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                _checkoutError!,
+                style: const TextStyle(
+                  color: Color(0xFFEF4444),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
         ],
       ),
     );

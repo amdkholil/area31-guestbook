@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:double_back_to_close_app/double_back_to_close_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:guestbook/app/app.dart';
+import 'package:guestbook/app/common/app_background.dart';
 import 'package:guestbook/app/settings/capture_settings_service.dart';
 import 'package:guestbook/app/settings/update_service.dart';
 import 'package:guestbook/config/app_info.dart';
@@ -99,18 +101,20 @@ class _HomePageState extends ConsumerState<HomePage>
           backgroundColor: Colors.transparent,
           insetPadding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-          child: scan.when(
-            data: (data) => PopupScan(scan: data),
-            error: (er, trash) => Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                "Error $er",
-                style: const TextStyle(color: Colors.white),
+          child: SingleChildScrollView(
+            child: scan.when(
+              data: (data) => PopupScan(scan: data),
+              error: (er, trash) => Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  "Error $er",
+                  style: const TextStyle(color: Colors.white),
+                ),
               ),
-            ),
-            loading: () => const Padding(
-              padding: EdgeInsets.all(40),
-              child: LinearProgressIndicator(color: _gold),
+              loading: () => const Padding(
+                padding: EdgeInsets.all(40),
+                child: LinearProgressIndicator(color: _gold),
+              ),
             ),
           ),
         );
@@ -378,9 +382,9 @@ class _HomePageState extends ConsumerState<HomePage>
 
   Future<void> _scan() async {
     final size = MediaQuery.of(context).size;
-    final scannerSize = size.width > 700
-        ? 500.0
-        : (size.width - 72).clamp(280.0, 400.0).toDouble();
+    final shortest = size.shortestSide;
+    final scannerSize =
+        shortest > 700 ? 500.0 : (shortest - 72).clamp(240.0, 400.0).toDouble();
 
     _qrBarCodeScannerDialogPlugin.getScannedQrBarCode(
       context: context,
@@ -417,80 +421,195 @@ class _HomePageState extends ConsumerState<HomePage>
       }
     });
 
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+
     return Scaffold(
       backgroundColor: _bg,
-      body: DoubleBackToCloseApp(
-        snackBar: const SnackBar(
-          content: Text(
-            "Tap back again to exit",
-            style: TextStyle(color: Colors.black),
+      body: AppBackground(
+        child: DoubleBackToCloseApp(
+          snackBar: const SnackBar(
+            content: Text(
+              "Tap back again to exit",
+              style: TextStyle(color: Colors.black),
+            ),
+            backgroundColor: Colors.yellow,
+            showCloseIcon: true,
+            closeIconColor: Colors.black,
+            behavior: SnackBarBehavior.floating,
           ),
-          backgroundColor: Colors.yellow,
-          showCloseIcon: true,
-          closeIconColor: Colors.black,
-          behavior: SnackBarBehavior.floating,
+          child: SafeArea(
+            child: Column(
+              children: [
+                _buildTopBar(),
+                Expanded(
+                  child: isLandscape
+                      ? _buildLandscapeBody()
+                      : SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'VISITOR MANAGEMENT',
+                                style: TextStyle(
+                                  color: _gold,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 2,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              const Text(
+                                'Selamat datang\ndi AREA31',
+                                style: TextStyle(
+                                  color: _text,
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.13,
+                                ),
+                              ),
+                              const SizedBox(height: 22),
+                              _buildCarousel(),
+                              const SizedBox(height: 22),
+                              _buildSteps(),
+                            ],
+                          ),
+                        ),
+                ),
+                if (!isLandscape) _buildBottom(),
+              ],
+            ),
+          ),
         ),
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Positioned(
-                top: 80,
-                left: -120,
-                child: IgnorePointer(
-                  child: Container(
-                    width: 520,
-                    height: 520,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [Color(0x14C9C94F), Colors.transparent],
-                      ),
+      ),
+    );
+  }
+
+  Widget _buildLandscapeBody() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            flex: 5,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'VISITOR MANAGEMENT',
+                  style: TextStyle(
+                    color: _gold,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 2,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                const Text(
+                  'Selamat datang di AREA31',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: _text,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    height: 1.13,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, leftConstraints) {
+                      const footerHeight = 34.0;
+                      final maxCarouselHeight = math.max(
+                        140.0,
+                        leftConstraints.maxHeight - footerHeight - 10,
+                      );
+                      final carouselHeight = math.min(
+                        leftConstraints.maxWidth * 4 / 5,
+                        maxCarouselHeight,
+                      );
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            height: carouselHeight,
+                            child: _buildCarousel(),
+                          ),
+                          const Spacer(),
+                          SizedBox(
+                            height: footerHeight,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Arahkan QR code ke kamera',
+                                  style: TextStyle(color: _muted, fontSize: 10),
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    const Expanded(
+                                      child: Text(
+                                        'DATACENTER  •  TELEPORT  •  CONNECTIVITY',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: _muted,
+                                          fontSize: 7,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 1,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'v$appVersion',
+                                      style: const TextStyle(
+                                        color: _muted,
+                                        fontSize: 7,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: 0.6,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 20),
+          Expanded(
+            flex: 4,
+            child: Column(
+              children: [
+                const SizedBox(height: 50),
+                _buildSteps(),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: Center(
+                    child: SizedBox(
+                      width: 200,
+                      height: 200,
+                      child: _buildScanCard(),
                     ),
                   ),
                 ),
-              ),
-              Column(
-                children: [
-                  _buildTopBar(),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'VISITOR MANAGEMENT',
-                            style: TextStyle(
-                              color: _gold,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 2,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          const Text(
-                            'Selamat datang\ndi AREA31',
-                            style: TextStyle(
-                              color: _text,
-                              fontSize: 30,
-                              fontWeight: FontWeight.w700,
-                              height: 1.13,
-                            ),
-                          ),
-                          const SizedBox(height: 22),
-                          _buildCarousel(),
-                          const SizedBox(height: 22),
-                          _buildSteps(),
-                        ],
-                      ),
-                    ),
-                  ),
-                  _buildBottom(),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -506,6 +625,8 @@ class _HomePageState extends ConsumerState<HomePage>
             fit: BoxFit.contain,
           ),
           const Spacer(),
+          const _LiveClock(),
+          const SizedBox(width: 12),
           PopupMenuButton<String>(
             color: _surface,
             surfaceTintColor: Colors.transparent,
@@ -557,34 +678,38 @@ class _HomePageState extends ConsumerState<HomePage>
     );
   }
 
-  Widget _buildCarousel() {
+  Widget _buildCarousel({double? height}) {
     final itemsAsync = ref.watch(carouselItemsProvider);
     return itemsAsync.when(
-      data: (items) =>
-          items.isEmpty ? _buildFallbackCarousel() : _buildCarouselPages(items),
-      loading: _buildFallbackCarousel,
-      error: (_, __) => _buildFallbackCarousel(),
+      data: (items) => items.isEmpty
+          ? _buildFallbackCarousel(height: height)
+          : _buildCarouselPages(items, height: height),
+      loading: () => _buildFallbackCarousel(height: height),
+      error: (_, __) => _buildFallbackCarousel(height: height),
     );
   }
 
-  Widget _buildFallbackCarousel() {
-    return _buildCarouselPages(const [
-      CarouselItem(
-        id: -1,
-        title: 'Purpose built.\nFuture ready.',
-        subtitle: '20.000 m2  •  8 data hall  •  3.500 m2 teleport',
-        mediaType: CarouselMediaType.image,
-        localPath: 'assets/img/slide-1.png',
-        updatedAt: '',
-        sortOrder: 0,
-      ),
-    ]);
+  Widget _buildFallbackCarousel({double? height}) {
+    return _buildCarouselPages(
+      const [
+        CarouselItem(
+          id: -1,
+          title: 'Purpose built.\nFuture ready.',
+          subtitle: '20.000 m2  •  8 data hall  •  3.500 m2 teleport',
+          mediaType: CarouselMediaType.image,
+          localPath: 'assets/img/slide-1.png',
+          updatedAt: '',
+          sortOrder: 0,
+        ),
+      ],
+      height: height,
+    );
   }
 
-  Widget _buildCarouselPages(List<CarouselItem> items) {
+  Widget _buildCarouselPages(List<CarouselItem> items, {double? height}) {
     final activeIndex = _slideIndex.clamp(0, items.length - 1);
     return SizedBox(
-      height: 300,
+      height: height ?? 300,
       child: PageView.builder(
         controller: _pageController,
         itemCount: items.length,
@@ -604,118 +729,124 @@ class _HomePageState extends ConsumerState<HomePage>
     int count,
     int activeIndex,
   ) {
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: _surface,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            height: 146,
-            width: double.infinity,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                _buildMedia(item, index == activeIndex),
-                Container(color: Colors.black.withValues(alpha: 0.25)),
-                Positioned(
-                  top: 16,
-                  right: 16,
-                  child: Container(
-                    width: 52,
-                    height: 24,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      '${(index + 1).toString().padLeft(2, '0')} / ${count.toString().padLeft(2, '0')}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 8,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxHeight < 240;
+        return Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: _surface,
+            borderRadius: BorderRadius.circular(24),
           ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 6),
-                  Text(
-                    item.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: _text,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      height: 1.22,
-                    ),
-                  ),
-                  if (item.subtitle?.isNotEmpty == true) ...[
-                    const SizedBox(height: 5),
-                    Text(
-                      item.subtitle!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: _muted,
-                        fontSize: 10,
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                  const Spacer(),
-                  Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      for (var i = 0; i < count; i++)
-                        GestureDetector(
-                          onTap: () => _pageController.animateToPage(
-                            i,
-                            duration: const Duration(milliseconds: 250),
-                            curve: Curves.easeOut,
+                      _buildMedia(item, index == activeIndex),
+                      Container(color: Colors.black.withValues(alpha: 0.25)),
+                      Positioned(
+                        top: compact ? 8 : 14,
+                        right: compact ? 8 : 14,
+                        child: Container(
+                          width: 52,
+                          height: 24,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            margin: const EdgeInsets.only(right: 8),
-                            width: i == index ? 20 : 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: i == index
-                                  ? _gold
-                                  : Colors.white.withValues(alpha: 0.4),
-                              borderRadius: BorderRadius.circular(3),
+                          child: Text(
+                            '${(index + 1).toString().padLeft(2, '0')} / ${count.toString().padLeft(2, '0')}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 8,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
-                      const Spacer(),
-                      if (count > 1)
-                        const Text(
-                          'Geser',
-                          style: TextStyle(
-                            color: Colors.white38,
-                            fontSize: 8,
-                          ),
-                        ),
+                      ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
+              Padding(
+                padding: compact
+                    ? const EdgeInsets.fromLTRB(14, 8, 14, 8)
+                    : const EdgeInsets.fromLTRB(20, 12, 20, 10),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      maxLines: compact ? 1 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _text,
+                        fontSize: compact ? 13 : 16,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                      ),
+                    ),
+                    if (item.subtitle?.isNotEmpty == true) ...[
+                      SizedBox(height: compact ? 3 : 4),
+                      Text(
+                        item.subtitle!,
+                        maxLines: compact ? 1 : 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: _muted,
+                          fontSize: compact ? 9 : 10,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                    SizedBox(height: compact ? 8 : 10),
+                    Row(
+                      children: [
+                        for (var i = 0; i < count; i++)
+                          GestureDetector(
+                            onTap: () => _pageController.animateToPage(
+                              i,
+                              duration: const Duration(milliseconds: 250),
+                              curve: Curves.easeOut,
+                            ),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              margin: const EdgeInsets.only(right: 8),
+                              width: i == index ? 20 : 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: i == index
+                                    ? _gold
+                                    : Colors.white.withValues(alpha: 0.4),
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                            ),
+                          ),
+                        const Spacer(),
+                        if (count > 1 && !compact)
+                          const Text(
+                            'Geser',
+                            style: TextStyle(
+                              color: Colors.white38,
+                              fontSize: 8,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -753,10 +884,12 @@ class _HomePageState extends ConsumerState<HomePage>
     );
   }
 
-  Widget _buildSteps() {
+  Widget _buildSteps({bool compact = false}) {
     const steps = ['Pindai QR', 'Konfirmasi', 'Selesai'];
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+      padding: compact
+          ? const EdgeInsets.fromLTRB(12, 8, 12, 8)
+          : const EdgeInsets.fromLTRB(14, 16, 14, 14),
       decoration: BoxDecoration(
         color: _surface.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(20),
@@ -768,7 +901,11 @@ class _HomePageState extends ConsumerState<HomePage>
           for (var i = 0; i < steps.length; i++) ...[
             if (i > 0)
               Padding(
-                padding: const EdgeInsets.only(top: 14, left: 6, right: 6),
+                padding: EdgeInsets.only(
+                  top: compact ? 10 : 14,
+                  left: 6,
+                  right: 6,
+                ),
                 child: Container(
                   width: 20,
                   height: 1,
@@ -787,8 +924,8 @@ class _HomePageState extends ConsumerState<HomePage>
               child: Column(
                 children: [
                   Container(
-                    width: 30,
-                    height: 30,
+                    width: compact ? 22 : 30,
+                    height: compact ? 22 : 30,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
@@ -810,20 +947,20 @@ class _HomePageState extends ConsumerState<HomePage>
                       '0${i + 1}',
                       style: TextStyle(
                         color: i == 0 ? _bg : _gold,
-                        fontSize: 10,
+                        fontSize: compact ? 8 : 10,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.4,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 9),
+                  SizedBox(height: compact ? 4 : 9),
                   Text(
                     steps[i],
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: i == 0 ? _text : _muted,
-                      fontSize: 11,
+                      fontSize: compact ? 10 : 11,
                       fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w500,
                       letterSpacing: 0.1,
                     ),
@@ -837,75 +974,93 @@ class _HomePageState extends ConsumerState<HomePage>
     );
   }
 
+  Widget _buildScanCard() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final shortest = math.min(constraints.maxWidth, constraints.maxHeight);
+        final iconBox = (shortest * 0.42).clamp(46.0, 88.0).toDouble();
+        final iconSize = iconBox * 0.72;
+        final labelSize = (shortest * 0.11).clamp(11.0, 18.0).toDouble();
+        return Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFE9E98F), _gold],
+            ),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.22),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: _gold.withValues(alpha: 0.28),
+                blurRadius: 24,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: _scan,
+              borderRadius: BorderRadius.circular(18),
+              splashColor: Colors.black.withValues(alpha: 0.06),
+              highlightColor: Colors.black.withValues(alpha: 0.04),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: iconBox,
+                      height: iconBox,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(iconBox * 0.22),
+                      ),
+                      child: Icon(
+                        Icons.qr_code_2_rounded,
+                        color: Colors.black,
+                        size: iconSize,
+                      ),
+                    ),
+                    SizedBox(height: iconBox * 0.18),
+                    Text(
+                      'PINDAI QR',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: labelSize,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildBottom() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
       child: Column(
         children: [
-          Container(
+          SizedBox(
+            width: double.infinity,
             height: 120,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFE9E98F), _gold],
-              ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.22),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: _gold.withValues(alpha: 0.28),
-                  blurRadius: 24,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: _scan,
-                borderRadius: BorderRadius.circular(18),
-                splashColor: Colors.black.withValues(alpha: 0.06),
-                highlightColor: Colors.black.withValues(alpha: 0.04),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 14,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.max,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 54,
-                        height: 54,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.10),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.qr_code_2_rounded,
-                          color: Colors.black,
-                          size: 40,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'PINDAI QR',
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            child: _buildScanCard(),
           ),
           const SizedBox(height: 40),
           const Text(
@@ -934,6 +1089,95 @@ class _HomePageState extends ConsumerState<HomePage>
           ),
         ],
       ),
+    );
+  }
+}
+
+class _LiveClock extends StatefulWidget {
+  const _LiveClock();
+
+  @override
+  State<_LiveClock> createState() => _LiveClockState();
+}
+
+class _LiveClockState extends State<_LiveClock> {
+  static const _days = [
+    'Senin',
+    'Selasa',
+    'Rabu',
+    'Kamis',
+    'Jumat',
+    'Sabtu',
+    'Minggu',
+  ];
+  static const _months = [
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
+  ];
+
+  DateTime _now = DateTime.now();
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _now = DateTime.now());
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  String get _time {
+    final hh = _now.hour.toString().padLeft(2, '0');
+    final mm = _now.minute.toString().padLeft(2, '0');
+    return '$hh:$mm';
+  }
+
+  String get _date =>
+      '${_days[_now.weekday - 1]}, ${_now.day} ${_months[_now.month - 1]} ${_now.year}';
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          _time,
+          style: const TextStyle(
+            color: _text,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.8,
+            height: 1.1,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          _date,
+          style: const TextStyle(
+            color: _muted,
+            fontSize: 9,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
     );
   }
 }

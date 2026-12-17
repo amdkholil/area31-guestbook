@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:guestbook/app/app.dart';
+import 'package:guestbook/app/common/app_background.dart';
 import 'package:intl/intl.dart';
 import 'package:rounded_loading_button_plus/rounded_loading_button.dart';
 
@@ -91,77 +92,141 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
     final scan = ref.watch(homeScaned);
     final photoFile = ref.watch(photo);
 
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+
     return Scaffold(
       backgroundColor: _bg,
-      body: SafeArea(
-        child: photoFile == null
-            ? _buildMissingPhoto()
-            : Column(
-                children: [
-                  _buildTopBar(),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildPhoto(photoFile),
-                          const SizedBox(height: 16),
-                          _buildSummary(scan),
-                          const SizedBox(height: 8),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 48,
-                            child: OutlinedButton.icon(
-                              onPressed: _retake,
-                              icon: const Icon(Icons.refresh, size: 18),
-                              label: const Text(
-                                'Ambil Ulang Foto',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: _text,
-                                backgroundColor:
-                                    Colors.white.withValues(alpha: 0.04),
-                                side: const BorderSide(
-                                  color: Color(0x33FFFFFF),
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 56,
-                      child: RoundedLoadingButton(
-                        controller: btnCtrl,
-                        color: _gold,
-                        valueColor: Colors.black,
-                        onPressed: () => _confirm(scan!, photoFile),
-                        child: const Text(
-                          'KONFIRMASI CHECK IN',
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
+      body: AppBackground(
+        child: SafeArea(
+          child: photoFile == null
+              ? _buildMissingPhoto()
+              : isLandscape
+                  ? _buildLandscape(scan, photoFile)
+                  : _buildPortrait(scan, photoFile),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPortrait(Scan? scan, File photoFile) {
+    return Column(
+      children: [
+        _buildTopBar(),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildPhoto(photoFile),
+                const SizedBox(height: 16),
+                _buildSummary(scan),
+                const SizedBox(height: 8),
+                _buildRetakeButton(),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+          child: _buildConfirmButton(scan, photoFile),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLandscape(Scan? scan, File photoFile) {
+    return Column(
+      children: [
+        _buildTopBar(),
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                flex: 5,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 8, 16),
+                  child: _buildPhoto(photoFile, height: double.infinity),
+                ),
+              ),
+              Expanded(
+                flex: 4,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 20, 16),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildSummary(scan),
+                              const SizedBox(height: 8),
+                              _buildRetakeButton(),
+                            ],
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 10),
+                      _buildConfirmButton(scan, photoFile),
+                    ],
                   ),
-                ],
+                ),
               ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRetakeButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: OutlinedButton.icon(
+        onPressed: _retake,
+        icon: const Icon(Icons.refresh, size: 18),
+        label: const Text(
+          'Ambil Ulang Foto',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: _text,
+          backgroundColor: Colors.white.withValues(alpha: 0.04),
+          side: const BorderSide(
+            color: Color(0x33FFFFFF),
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildConfirmButton(Scan? scan, File photoFile) {
+    return SizedBox(
+      width: double.infinity,
+      height: 56,
+      child: RoundedLoadingButton(
+        controller: btnCtrl,
+        color: _gold,
+        valueColor: Colors.black,
+        onPressed: () => _confirm(scan!, photoFile),
+        child: const Text(
+          'KONFIRMASI CHECK IN',
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
     );
   }
@@ -194,10 +259,10 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
     );
   }
 
-  Widget _buildPhoto(File photo) {
+  Widget _buildPhoto(File photo, {double? height}) {
     return Container(
       width: double.infinity,
-      height: 360,
+      height: height ?? 360,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: _surface,

@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:guestbook/app/capture/face_detection_service.dart';
 import 'package:guestbook/app/capture/face_overlay_painter.dart';
 import 'package:guestbook/app/capture/face_selection.dart';
@@ -15,11 +14,9 @@ const _gold = Color(0xFFC9C94F);
 const _muted = Color(0xFFA7AD9E);
 
 enum FaceCaptureMode {
-  checkIn,
-  checkOut;
+  checkIn;
 
-  String get title =>
-      this == FaceCaptureMode.checkIn ? 'Check In' : 'Check Out';
+  String get title => 'Check In';
 }
 
 class FaceCapturePage extends StatefulWidget {
@@ -370,6 +367,8 @@ class _FaceCapturePageState extends State<FaceCapturePage>
     }
 
     final controller = _controller!;
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
     return Scaffold(
       backgroundColor: const Color(0xFF050705),
       body: SafeArea(
@@ -377,135 +376,36 @@ class _FaceCapturePageState extends State<FaceCapturePage>
           children: [
             _buildTopBar(),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
-                  child: ColoredBox(
-                    color: const Color(0xFF0D140F),
-                    child: Center(
-                      child: AspectRatio(
-                        aspectRatio: _previewAspectRatio(controller),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            CameraPreview(controller),
-                            Positioned.fill(
-                              child: IgnorePointer(
-                                child: CustomPaint(
-                                  painter: _FacePositionGuidePainter(
-                                    color: _hasValidFace
-                                        ? const Color(0x6622C55E)
-                                        : const Color(0x77C9C94F),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            if (widget.faceOverlayEnabled)
-                              CustomPaint(
-                                painter: FaceOverlayPainter(
-                                  faces: _faces,
-                                  primaryId: _primaryId,
-                                  imageSize: _uprightSize,
-                                  mirrorX: _mirrorOverlay,
-                                ),
-                              ),
-                            Positioned(
-                              top: 16,
-                              left: 0,
-                              right: 0,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Center(child: _buildBadge(_hasValidFace)),
-                                  if (widget.faceVisibilityEnabled &&
-                                      _visibility != null) ...[
-                                    const SizedBox(height: 8),
-                                    Center(
-                                      child: _buildVisibilityChip(_visibility!),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                            if (!_hasValidFace)
-                              const Positioned(
-                                left: 20,
-                                right: 20,
-                                bottom: 18,
-                                child: Text(
-                                  'Posisikan wajah di dalam bingkai',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                            if (kDebugMode)
-                              Positioned(
-                                left: 8,
-                                bottom: 4,
-                                child: Text(
-                                  'fmt=${_debugFormat ?? '-'} '
-                                  'faces=${_faces.length} '
-                                  'vis=${_visibility?.issues.map((issue) => issue.name).join("+") ?? "-"}',
-                                  style: const TextStyle(
-                                    color: Colors.white54,
-                                    fontSize: 8,
-                                  ),
-                                ),
-                              ),
-                          ],
+              child: isLandscape
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: _buildPreview(
+                            controller,
+                            const EdgeInsets.fromLTRB(16, 4, 8, 12),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Semantics(
-                    button: true,
-                    label: 'Ambil foto',
-                    child: SizedBox(
-                      width: 80,
-                      height: 80,
-                      child: ElevatedButton(
-                        onPressed:
-                            _hasValidFace && !_capturing ? _capture : null,
-                        style: ElevatedButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          backgroundColor: _gold,
-                          foregroundColor: Colors.black,
-                          disabledBackgroundColor: Colors.white12,
-                          disabledForegroundColor: Colors.white38,
-                          shape: const CircleBorder(),
+                        SizedBox(
+                          width: 148,
+                          child: Center(child: _buildCaptureControls()),
                         ),
-                        child: _capturing
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.black,
-                                ),
-                              )
-                            : const Icon(Icons.camera_alt, size: 30),
-                      ),
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        Expanded(
+                          child: _buildPreview(
+                            controller,
+                            const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                          child: _buildCaptureControls(),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Ambil Foto',
-                    style: TextStyle(color: _muted, fontSize: 11),
-                  ),
-                ],
-              ),
             ),
           ],
         ),
@@ -513,12 +413,139 @@ class _FaceCapturePageState extends State<FaceCapturePage>
     );
   }
 
-  double _previewAspectRatio(CameraController controller) {
-    final value = controller.value;
-    final isLandscape =
-        value.deviceOrientation == DeviceOrientation.landscapeLeft ||
-            value.deviceOrientation == DeviceOrientation.landscapeRight;
-    return isLandscape ? value.aspectRatio : 1 / value.aspectRatio;
+  Widget _buildPreview(CameraController controller, EdgeInsets padding) {
+    // Pakai CameraPreview (bukan controller.buildPreview()): plugin
+    // camera_android_camerax sudah mengurangi rotasi yang diterapkan
+    // CameraPreview di dalam RotatedPreviewDelegate-nya. Jika buildPreview()
+    // dipakai langsung, preview kekurangan satu rotasi 90 deg (wajah miring
+    // di landscape). Jangan bungkus dengan AspectRatio ekstra supaya tidak
+    // ada distorsi ("penyok").
+    return Padding(
+      padding: padding,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: ColoredBox(
+          color: const Color(0xFF0D140F),
+          child: Center(
+            child: Stack(
+              children: [
+                CameraPreview(controller),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: _FacePositionGuidePainter(
+                        color: _hasValidFace
+                            ? const Color(0x6622C55E)
+                            : const Color(0x77C9C94F),
+                      ),
+                    ),
+                  ),
+                ),
+                if (widget.faceOverlayEnabled)
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: FaceOverlayPainter(
+                        faces: _faces,
+                        primaryId: _primaryId,
+                        imageSize: _uprightSize,
+                        mirrorX: _mirrorOverlay,
+                      ),
+                    ),
+                  ),
+                Positioned(
+                  top: 16,
+                  left: 0,
+                  right: 0,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Center(child: _buildBadge(_hasValidFace)),
+                      if (widget.faceVisibilityEnabled &&
+                          _visibility != null) ...[
+                        const SizedBox(height: 8),
+                        Center(
+                          child: _buildVisibilityChip(_visibility!),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (!_hasValidFace)
+                  const Positioned(
+                    left: 20,
+                    right: 20,
+                    bottom: 18,
+                    child: Text(
+                      'Posisikan wajah di dalam bingkai',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                if (kDebugMode)
+                  Positioned(
+                    left: 8,
+                    bottom: 4,
+                    child: Text(
+                      'fmt=${_debugFormat ?? '-'} '
+                      'faces=${_faces.length} '
+                      'vis=${_visibility?.issues.map((issue) => issue.name).join("+") ?? "-"}',
+                      style: const TextStyle(
+                        color: Colors.white54,
+                        fontSize: 8,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCaptureControls() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          button: true,
+          label: 'Ambil foto',
+          child: SizedBox(
+            width: 80,
+            height: 80,
+            child: ElevatedButton(
+              onPressed: _hasValidFace && !_capturing ? _capture : null,
+              style: ElevatedButton.styleFrom(
+                padding: EdgeInsets.zero,
+                backgroundColor: _gold,
+                foregroundColor: Colors.black,
+                disabledBackgroundColor: Colors.white12,
+                disabledForegroundColor: Colors.white38,
+                shape: const CircleBorder(),
+              ),
+              child: _capturing
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.black,
+                      ),
+                    )
+                  : const Icon(Icons.camera_alt, size: 30),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Ambil Foto',
+          style: TextStyle(color: _muted, fontSize: 11),
+        ),
+      ],
+    );
   }
 
   Widget _buildTopBar() {

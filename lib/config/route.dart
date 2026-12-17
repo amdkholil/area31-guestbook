@@ -7,6 +7,5 @@ class AppRoute {
     '/init': (p0) => const InitPage(),
     '/login': (p0) => const LoginPage(),
     '/checkin': (p0) => const CheckInPage(),
-    '/checkout': (p0) => const CheckOutPage(),
   };
 }

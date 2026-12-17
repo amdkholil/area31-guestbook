@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Menyediakan kamera in-app dengan deteksi wajah real-time agar staf dapat memastikan wajah tamu terlihat sebelum mengambil foto check-in atau check-out.
+Menyediakan kamera in-app dengan deteksi wajah real-time agar staf dapat memastikan wajah tamu terlihat sebelum mengambil foto check-in.
 
 ## Requirements
 

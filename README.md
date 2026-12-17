@@ -69,25 +69,17 @@ Isi `.env` sebelum menjalankan aplikasi:
 
 ## Build APK
 
-Rilis memakai APK per ABI agar ukurannya kecil:
+Rilis memakai satu APK universal yang berisi native library ARM 32-bit dan ARM 64-bit:
 
 ```bash
-fvm flutter build apk --release --split-per-abi \
-  --target-platform android-arm,android-arm64
+fvm flutter build apk --release --target-platform android-arm,android-arm64
 ```
 
-Hasil build:
-
-| Perangkat | File | Ukuran |
-|---|---|---:|
-| ARM 64-bit (umum) | `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` | ±33,5 MB |
-| ARM 32-bit | `build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk` | ±27,7 MB |
-
-Gunakan APK `arm64-v8a` untuk kiosk modern. APK universal (`app-release.apk`) membawa native library untuk semua ABI sehingga jauh lebih besar.
+Hasil build: `build/app/outputs/flutter-apk/app-release.apk` (mendukung `armeabi-v7a` dan `arm64-v8a` dalam satu file).
 
 ## Rilis Otomatis
 
-Workflow `.github/workflows/release.yml` berjalan saat tag `v*` di-push, memverifikasi tag sama dengan versi di `pubspec.yaml`, membangun APK split-per-ABI, lalu mempublikasikan GitHub Release.
+Workflow `.github/workflows/release.yml` berjalan saat tag `v*` di-push, memverifikasi tag sama dengan versi di `pubspec.yaml`, membangun satu APK universal (ARM & ARM64) bernama `area31-guestbook-<tag>.apk`, lalu mempublikasikan GitHub Release.
 
 ```bash
 # Versi di pubspec.yaml: 1.3.0+2
@@ -108,7 +100,7 @@ Secret repository yang dibutuhkan:
 | `API_PASSWORD` | Nilai `PASSWORD` |
 | `DISCORD_WEBHOOK` | Nilai `DISCORD_WEBHOOK` |
 
-Aplikasi memeriksa rilis terbaru dari repositori GitHub dan mengunduh asset APK yang cocok dengan ABI perangkat.
+Aplikasi memeriksa rilis terbaru dari repositori GitHub dan mengunduh asset APK rilis; asset tanpa suffix ABI (universal) dipakai sebagai fallback.
 
 ## Struktur Proyek
 
